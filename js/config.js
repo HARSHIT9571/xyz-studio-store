@@ -19,8 +19,8 @@ window.STORE_CONFIG = {
   currencySymbol: "$",
 
   // Placeholder contact details — swap with your real details before launch
-  whatsappNumber: "919876543210", // e.g., 919876543210 (India) or 14155550199 (USA)
-  whatsappDisplay: "+91 98765 43210",
+  whatsappNumber: "919571556696", // e.g., 919876543210 (India) or 14155550199 (USA)
+  whatsappDisplay: "+91 95715 56696",
   phoneDisplay: "+91 98765 43210",
   phoneHref: "tel:+919876543210",
   email: "hello@xyzstudio.example",
