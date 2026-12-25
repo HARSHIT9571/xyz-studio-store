@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout — XYZ Studio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="checkout">
+  <div id="announcement-slot"></div>
+  <div id="header-slot"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Home</a> <span>/</span> <a href="cart.html">Bag</a> <span>/</span> <span>Checkout</span></div>
+        <p class="eyebrow">Simple Two-Way Checkout</p>
+        <h1 class="section-title">Complete Your Order</h1>
+        <p class="section-subtitle">Choose <strong>WhatsApp Checkout</strong> (PayPal / Card link, UPI, or COD) or checkout directly on your <strong>Etsy Shop</strong>.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" id="checkout-root"></div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    (function () {
+      const S = window.XYZStore;
+      const CFG = S.getConfig();
+
+      function render() {
+        const root = document.getElementById("checkout-root");
+        const cart = S.getCart();
+        const totals = S.getTotals();
+
+        if (cart.length === 0) {
+          root.innerHTML = `
+            <div class="empty-state">
+              <h3>No items ready for checkout yet</h3>
+              <p style="color:var(--muted);margin:0 0 24px;">Add your favourite pieces to your bag first, then return here to order via WhatsApp or Etsy.</p>
+              <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+                <a href="shop.html" class="btn btn-primary">Shop Collection</a>
+                <a href="${CFG.etsyShopUrl}" target="_blank" rel="noopener" class="btn btn-etsy">Visit Etsy Shop</a>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        root.innerHTML = `
+          <div class="checkout-layout">
+            <div>
+              <!-- Option 1: WhatsApp Order Form -->
+              <div class="checkout-box">
+                <span class="channel-tag whatsapp" style="margin-bottom:10px;display:inline-block;">Option 1 • Direct Boutique Order</span>
+                <h2>Order via WhatsApp</h2>
+                <p style="font-size:13px;color:var(--muted);margin:0 0 20px;">Fill in your details below to generate a pre-filled WhatsApp order message. No upfront payment needed on this website.</p>
+
+                <form id="wa-checkout-form">
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label for="co-name">Full Name *</label>
+                      <input id="co-name" class="input-clean" required placeholder="e.g., Anjali Patel" />
+                    </div>
+                    <div class="form-field">
+                      <label for="co-phone">WhatsApp / Phone *</label>
+                      <input id="co-phone" class="input-clean" required placeholder="+1 555 010 9999" />
+                    </div>
+                    <div class="form-field">
+                      <label for="co-email">Email Address</label>
+                      <input id="co-email" type="email" class="input-clean" placeholder="you@example.com" />
+                    </div>
+                    <div class="form-field">
+                      <label for="co-country">Shipping Country *</label>
+                      <select id="co-country" class="select-clean">
+                        <option value="United States">United States</option>
+                        <option value="Canada">Canada</option>
+                        <option value="United Kingdom">United Kingdom</option>
+                        <option value="India">India</option>
+                        <option value="UAE">United Arab Emirates</option>
+                        <option value="Australia">Australia</option>
+                        <option value="Other International">Other International</option>
+                      </select>
+                    </div>
+                    <div class="form-field full">
+                      <label for="co-address">Full Shipping Address *</label>
+                      <textarea id="co-address" class="textarea-clean" required placeholder="Street address, apartment, city, state/province, ZIP/postal code" style="min-height:84px;"></textarea>
+                    </div>
+
+                    <div class="form-field full">
+                      <label>Preferred Payment Method</label>
+                      <div class="payment-choice-grid" id="payment-options">
+                        <label class="payment-option selected">
+                          <input type="radio" name="payment" value="Payment Link (PayPal / Card) — International" checked />
+                          <div>
+                            <strong>Payment Link (PayPal / Card) — International</strong>
+                            <span>We confirm stock &amp; send a secure PayPal / card link on WhatsApp.</span>
+                          </div>
+                        </label>
+                        <label class="payment-option">
+                          <input type="radio" name="payment" value="UPI Transfer — India" />
+                          <div>
+                            <strong>UPI Transfer (India)</strong>
+                            <span>Pay easily via GPay, PhonePe, or Paytm after confirmation on WhatsApp.</span>
+                          </div>
+                        </label>
+                        <label class="payment-option">
+                          <input type="radio" name="payment" value="Cash on Delivery (COD) — India" />
+                          <div>
+                            <strong>Cash on Delivery / COD (India)</strong>
+                            <span>Available for Indian delivery addresses upon WhatsApp confirmation.</span>
+                          </div>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="form-field full">
+                      <label for="co-notes">Tailoring or Order Notes (Optional)</label>
+                      <input id="co-notes" class="input-clean" placeholder="e.g., Need saree fall & pico, gift note, preferred delivery date..." />
+                    </div>
+                  </div>
+
+                  <div style="margin-top:20px;display:flex;flex-wrap:wrap;gap:12px;">
+                    <button type="submit" class="btn btn-whatsapp btn-block">Send Order on WhatsApp</button>
+                  </div>
+                </form>
+
+                <div class="wa-preview-box" id="wa-preview"></div>
+              </div>
+
+              <!-- Option 2: Etsy Checkout -->
+              <div class="checkout-box">
+                <span class="channel-tag etsy" style="margin-bottom:10px;display:inline-block;">Option 2 • Marketplace Checkout</span>
+                <h2>Complete Order on Etsy</h2>
+                <p style="font-size:13px;color:var(--muted);margin:0;">Prefer Etsy’s built-in checkout? Open each piece directly on our Etsy shop below to pay with card, Apple Pay, Google Pay, or PayPal.</p>
+
+                <div class="etsy-item-list">
+                  ${cart
+                    .map(
+                      (item) => `
+                    <div class="etsy-item-row">
+                      <div>
+                        <strong style="display:block;font-size:13px;">${item.name}</strong>
+                        <span style="font-size:12px;color:var(--muted);">Size: ${item.size} × ${item.qty} • ${S.formatPrice(item.price * item.qty)}</span>
+                      </div>
+                      <a href="${item.etsyUrl}" target="_blank" rel="noopener" class="btn btn-etsy btn-sm">Open on Etsy</a>
+                    </div>
+                  `
+                    )
+                    .join("")}
+                </div>
+                <a href="${CFG.etsyShopUrl}" target="_blank" rel="noopener" class="btn btn-outline btn-block">Visit Full Etsy Storefront</a>
+              </div>
+            </div>
+
+            <!-- Order Summary -->
+            <aside class="summary-card">
+              <h3>Order Summary</h3>
+              <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:16px;">
+                ${cart
+                  .map(
+                    (item) => `
+                  <div style="display:flex;gap:12px;align-items:center;">
+                    <img src="${item.image}" alt="${item.name}" style="width:54px;height:72px;object-fit:cover;object-position:center top;background:var(--bg-studio);" />
+                    <div style="flex:1;font-size:12px;">
+                      <strong style="display:block;font-weight:500;">${item.name}</strong>
+                      <span style="color:var(--muted);">Size ${item.size} × ${item.qty}</span>
+                    </div>
+                    <span style="font-size:13px;font-weight:500;">${S.formatPrice(item.price * item.qty)}</span>
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+
+              <div class="summary-row"><span>Subtotal</span><span>${S.formatPrice(totals.subtotal)}</span></div>
+              ${totals.discount > 0 ? `<div class="summary-row" style="color:var(--whatsapp);"><span>Discount (${totals.promo})</span><span>−${S.formatPrice(totals.discount)}</span></div>` : ""}
+              <div class="summary-row"><span>Worldwide Shipping</span><span>${totals.shipping === 0 ? "FREE" : S.formatPrice(totals.shipping)}</span></div>
+              <div class="summary-row total"><span>Total (USD)</span><span>${S.formatPrice(totals.total)}</span></div>
+              <a href="cart.html" class="link-underline" style="display:inline-block;margin-top:14px;">Edit Bag or Promo Code</a>
+            </aside>
+          </div>
+        `;
+
+        function getFormData() {
+          const paymentEl = document.querySelector('input[name="payment"]:checked');
+          return {
+            name: document.getElementById("co-name").value.trim(),
+            phone: document.getElementById("co-phone").value.trim(),
+            email: document.getElementById("co-email").value.trim(),
+            country: document.getElementById("co-country").value,
+            address: document.getElementById("co-address").value.trim(),
+            payment: paymentEl ? paymentEl.value : "",
+            notes: document.getElementById("co-notes").value.trim()
+          };
+        }
+
+        function refreshPreview() {
+          const el = document.getElementById("wa-preview");
+          if (el) {
+            el.textContent = "WhatsApp Message Preview:\n\n" + S.buildCartWhatsAppMessage(getFormData());
+          }
+        }
+
+        document.getElementById("wa-checkout-form").addEventListener("input", refreshPreview);
+        document.getElementById("payment-options").addEventListener("change", () => {
+          document.querySelectorAll(".payment-option").forEach((lbl) => {
+            lbl.classList.toggle("selected", lbl.querySelector("input").checked);
+          });
+          refreshPreview();
+        });
+        document.getElementById("wa-checkout-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const url = S.buildWhatsAppUrl(S.buildCartWhatsAppMessage(getFormData()));
+          window.open(url, "_blank", "noopener");
+          S.showToast("Opening WhatsApp with your order summary!");
+        });
+
+        refreshPreview();
+      }
+
+      window.addEventListener("xyz:cart-updated", render);
+      render();
+    })();
+  </script>
+</body>
+</html>

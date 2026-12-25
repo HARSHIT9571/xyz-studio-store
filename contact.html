@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact, Shipping &amp; FAQ — XYZ Studio</title>
+  <meta name="description" content="Reach XYZ Studio via WhatsApp, phone, email, or contact form. View worldwide shipping info, size guide, and FAQs." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="contact">
+  <div id="announcement-slot"></div>
+  <div id="header-slot"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Home</a> <span>/</span> <span>Contact</span></div>
+        <p class="eyebrow">Concierge Support</p>
+        <h1 class="section-title">We’re Here to Help.</h1>
+        <p class="section-subtitle">Questions about sizing, custom tailoring, international delivery, or placing an order? Reach us via WhatsApp, phone, email, or the form below.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <div>
+            <p class="eyebrow">Direct Channels</p>
+            <h2 class="section-title">Connect With Us</h2>
+            <p class="section-subtitle">Fastest reply on WhatsApp for order inquiries, payment links, and styling help.</p>
+
+            <div class="contact-channel-list" id="contact-channels"></div>
+          </div>
+
+          <div class="checkout-box" style="margin:0;">
+            <h2>Send a Message</h2>
+            <p style="font-size:13px;color:var(--muted);margin:0 0 22px;">We reply to every enquiry within 24 business hours.</p>
+            <form id="contact-form">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="c-name">Full Name *</label>
+                  <input id="c-name" type="text" class="input-clean" required placeholder="Your name" />
+                </div>
+                <div class="form-field">
+                  <label for="c-email">Email Address *</label>
+                  <input id="c-email" type="email" class="input-clean" required placeholder="you@example.com" />
+                </div>
+                <div class="form-field">
+                  <label for="c-phone">WhatsApp / Phone</label>
+                  <input id="c-phone" type="tel" class="input-clean" placeholder="+1 / +91 ..." />
+                </div>
+                <div class="form-field">
+                  <label for="c-topic">Topic</label>
+                  <select id="c-topic" class="select-clean">
+                    <option>Order Enquiry</option>
+                    <option>Size &amp; Fit Help</option>
+                    <option>Custom Blouse / Tailoring</option>
+                    <option>Shipping &amp; Tracking</option>
+                    <option>Etsy Order Support</option>
+                  </select>
+                </div>
+                <div class="form-field full">
+                  <label for="c-msg">Message *</label>
+                  <textarea id="c-msg" class="textarea-clean" required placeholder="Tell us which outfit, size, or delivery country you have in mind..."></textarea>
+                </div>
+                <div class="form-field full" style="flex-direction:row;flex-wrap:wrap;gap:10px;">
+                  <button type="submit" class="btn btn-primary">Send Message</button>
+                  <button type="button" id="contact-send-wa" class="btn btn-whatsapp">Send via WhatsApp Instead</button>
+                </div>
+              </div>
+              <div class="alert-banner" id="contact-success">
+                Thank you! Your message has been recorded. Our concierge will respond shortly—or tap <strong>WhatsApp</strong> for instant support.
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shipping & Exchange Info -->
+    <section class="section section-soft" id="shipping">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Shipping &amp; Policies</p>
+            <h2 class="section-title">Worldwide Delivery Details</h2>
+          </div>
+          <a href="#" data-open-size-chart class="link-underline">Open Size Chart</a>
+        </div>
+        <div class="info-cards-grid">
+          <div class="info-card">
+            <h4>Dispatch &amp; Rates</h4>
+            <p>Orders ship within 2 business days from Jaipur, India. Enjoy <strong>FREE worldwide shipping</strong> on orders of $150+ USD, or a flat $12 USD worldwide rate below $150.</p>
+          </div>
+          <div class="info-card">
+            <h4>Delivery Timelines</h4>
+            <p><strong>International (USA, UK, CA, EU, UAE, AU):</strong> 4–7 business days via express courier with tracking.<br /><strong>India:</strong> 2–5 business days with UPI &amp; COD options.</p>
+          </div>
+          <div class="info-card">
+            <h4>14-Day Easy Exchanges</h4>
+            <p>Unworn pieces with original tags qualify for size exchanges within 14 days of delivery. Damaged or incorrect items are resolved within 48 hours of contacting us.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">Answers</p>
+          <h2 class="section-title">Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-list" id="contact-faq"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    (function () {
+      const S = window.XYZStore;
+      const CFG = S.getConfig();
+
+      document.getElementById("contact-channels").innerHTML = `
+        <a class="contact-channel-card" href="${S.buildWhatsAppUrl("Hello XYZ Studio! I have a question.")}" target="_blank" rel="noopener">
+          <div class="trust-icon" style="color:var(--whatsapp);border-color:#CBE0D5;">WA</div>
+          <div>
+            <strong>WhatsApp Concierge</strong>
+            <span>${CFG.whatsappDisplay} — Fastest replies &amp; direct ordering</span>
+          </div>
+        </a>
+        <a class="contact-channel-card" href="${CFG.phoneHref}">
+          <div class="trust-icon">PH</div>
+          <div>
+            <strong>Phone Call</strong>
+            <span>${CFG.phoneDisplay} (${CFG.hours})</span>
+          </div>
+        </a>
+        <a class="contact-channel-card" href="mailto:${CFG.email}">
+          <div class="trust-icon">@</div>
+          <div>
+            <strong>Email Support</strong>
+            <span>${CFG.email}</span>
+          </div>
+        </a>
+        <a class="contact-channel-card" href="${CFG.etsyShopUrl}" target="_blank" rel="noopener">
+          <div class="trust-icon" style="color:var(--etsy);border-color:#EED2C2;">ET</div>
+          <div>
+            <strong>Etsy Storefront</strong>
+            <span>Browse verified reviews &amp; message us directly on Etsy</span>
+          </div>
+        </a>
+      `;
+
+      document.getElementById("contact-faq").innerHTML = window.FAQS.map(
+        (f) => `
+        <div class="faq-item">
+          <button type="button" class="faq-q"><span>${f.q}</span><span class="faq-icon">+</span></button>
+          <div class="faq-a"><div class="faq-a-inner">${f.a}</div></div>
+        </div>
+      `
+      ).join("");
+
+      document.getElementById("contact-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById("contact-success").classList.add("show");
+        S.showToast("Message sent — thank you!");
+        e.target.reset();
+      });
+
+      document.getElementById("contact-send-wa").addEventListener("click", () => {
+        const name = document.getElementById("c-name").value.trim() || "Customer";
+        const topic = document.getElementById("c-topic").value;
+        const msg = document.getElementById("c-msg").value.trim() || "I have a question about XYZ Studio.";
+        const text = `Hello XYZ Studio!\nName: ${name}\nTopic: ${topic}\n\n${msg}`;
+        window.open(S.buildWhatsAppUrl(text), "_blank", "noopener");
+      });
+    })();
+  </script>
+</body>
+</html>

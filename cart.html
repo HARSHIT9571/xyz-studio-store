@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Bag — XYZ Studio</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="cart">
+  <div id="announcement-slot"></div>
+  <div id="header-slot"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Home</a> <span>/</span> <span>Shopping Bag</span></div>
+        <h1 class="section-title">Your Shopping Bag</h1>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container" id="cart-root"></div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    (function () {
+      const S = window.XYZStore;
+      const CFG = S.getConfig();
+
+      function render() {
+        const root = document.getElementById("cart-root");
+        const cart = S.getCart();
+        const totals = S.getTotals();
+
+        if (cart.length === 0) {
+          root.innerHTML = `
+            <div class="empty-state">
+              <h3>Your bag is currently empty</h3>
+              <p style="color:var(--muted);margin:0 0 24px;">Discover our curated collection of kurtis, sarees, suits, and festive lehengas priced $50–$120 USD.</p>
+              <a href="shop.html" class="btn btn-primary">Explore Collection</a>
+            </div>
+          `;
+          return;
+        }
+
+        const pct = Math.min(100, Math.round((totals.subtotal / totals.freeShippingThreshold) * 100));
+
+        root.innerHTML = `
+          <div class="cart-layout">
+            <div>
+              <div class="cart-table-head">
+                <span>Product</span>
+                <span>Quantity</span>
+                <span style="text-align:right;">Total</span>
+                <span></span>
+              </div>
+              ${cart
+                .map(
+                  (item) => `
+                <div class="cart-row">
+                  <div class="cart-product">
+                    <a href="product.html?id=${encodeURIComponent(item.id)}" class="cart-thumb">
+                      <img src="${item.image}" alt="${item.name}" />
+                    </a>
+                    <div>
+                      <a href="product.html?id=${encodeURIComponent(item.id)}" class="cart-product-title">${item.name}</a>
+                      <span class="cart-product-meta">${item.categoryLabel} • Size: ${item.size}</span>
+                      <span class="cart-product-meta" style="display:block;margin-top:4px;">${S.formatPrice(item.price)} each</span>
+                    </div>
+                  </div>
+                  <div class="qty-stepper" style="height:38px;width:108px;">
+                    <button type="button" data-c-dec="${item.id}" data-c-size="${item.size}">−</button>
+                    <input type="text" value="${item.qty}" readonly />
+                    <button type="button" data-c-inc="${item.id}" data-c-size="${item.size}">+</button>
+                  </div>
+                  <div class="cart-line-total" style="text-align:right;font-weight:500;">${S.formatPrice(item.price * item.qty)}</div>
+                  <button type="button" class="cart-remove-btn" data-c-rem="${item.id}" data-c-size="${item.size}" aria-label="Remove item">×</button>
+                </div>
+              `
+                )
+                .join("")}
+              <div style="margin-top:20px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+                <a href="shop.html" class="link-underline">← Continue Shopping</a>
+                <button type="button" id="clear-bag-btn" style="background:none;border:none;color:var(--muted);font-size:12px;text-decoration:underline;">Clear Bag</button>
+              </div>
+            </div>
+
+            <aside class="summary-card">
+              <h3>Order Summary</h3>
+              <div class="shipping-progress">
+                ${
+                  totals.remainingForFreeShipping === 0
+                    ? `You qualify for <strong>FREE worldwide shipping!</strong>`
+                    : `Add <strong>${S.formatPrice(totals.remainingForFreeShipping)}</strong> more for FREE worldwide shipping`
+                }
+                <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              </div>
+
+              <div class="promo-row">
+                <input type="text" id="promo-input" class="input-clean" placeholder="Promo code (e.g. ROYAL10)" value="${totals.promo}" />
+                <button type="button" id="apply-promo-btn" class="btn btn-outline btn-sm" style="height:42px;">Apply</button>
+              </div>
+              <p id="promo-msg" style="font-size:12px;margin:-4px 0 12px;color:var(--gold);"></p>
+
+              <div class="summary-row"><span>Subtotal</span><span>${S.formatPrice(totals.subtotal)}</span></div>
+              ${totals.discount > 0 ? `<div class="summary-row" style="color:var(--whatsapp);"><span>Discount (${totals.promo})</span><span>−${S.formatPrice(totals.discount)}</span></div>` : ""}
+              <div class="summary-row"><span>Shipping</span><span>${totals.shipping === 0 ? "FREE" : S.formatPrice(totals.shipping)}</span></div>
+              <div class="summary-row total"><span>Estimated Total (USD)</span><span>${S.formatPrice(totals.total)}</span></div>
+
+              <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
+                <a href="checkout.html" class="btn btn-primary btn-block">Proceed to Checkout</a>
+                <a href="${S.buildWhatsAppUrl(S.buildCartWhatsAppMessage())}" target="_blank" rel="noopener" class="btn btn-whatsapp btn-block">Quick Order via WhatsApp</a>
+                <a href="${CFG.etsyShopUrl}" target="_blank" rel="noopener" class="btn btn-etsy btn-block">Browse &amp; Checkout on Etsy</a>
+              </div>
+              <p style="font-size:11px;color:var(--muted);text-align:center;margin:14px 0 0;">
+                WhatsApp accepts PayPal/Card link (international) &amp; UPI/COD (India).
+              </p>
+            </aside>
+          </div>
+        `;
+
+        document.getElementById("apply-promo-btn").addEventListener("click", () => {
+          const res = S.applyPromoCode(document.getElementById("promo-input").value);
+          render();
+          const msgEl = document.getElementById("promo-msg");
+          if (msgEl) {
+            msgEl.textContent = res.message;
+            msgEl.style.color = res.ok ? "var(--whatsapp)" : "var(--danger)";
+          }
+        });
+        document.getElementById("clear-bag-btn").addEventListener("click", () => {
+          S.clearCart();
+        });
+      }
+
+      document.getElementById("cart-root").addEventListener("click", (e) => {
+        const inc = e.target.closest("[data-c-inc]");
+        if (inc) {
+          const cur = S.getCart().find((i) => i.id === inc.dataset.cInc && i.size === inc.dataset.cSize);
+          if (cur) S.updateQty(cur.id, cur.size, cur.qty + 1);
+          return;
+        }
+        const dec = e.target.closest("[data-c-dec]");
+        if (dec) {
+          const cur = S.getCart().find((i) => i.id === dec.dataset.cDec && i.size === dec.dataset.cSize);
+          if (cur) S.updateQty(cur.id, cur.size, cur.qty - 1);
+          return;
+        }
+        const rem = e.target.closest("[data-c-rem]");
+        if (rem) {
+          S.removeItem(rem.dataset.cRem, rem.dataset.cSize);
+        }
+      });
+
+      window.addEventListener("xyz:cart-updated", render);
+      render();
+    })();
+  </script>
+</body>
+</html>

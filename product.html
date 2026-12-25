@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details — XYZ Studio</title>
+  <meta name="description" content="Explore fabric details, size chart, and order directly via WhatsApp or Etsy at XYZ Studio." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="product">
+  <div id="announcement-slot"></div>
+  <div id="header-slot"></div>
+
+  <main>
+    <div class="container">
+      <div class="breadcrumbs" style="padding-top:24px;margin-bottom:0;" id="pdp-breadcrumbs"></div>
+      <section class="pdp-grid" id="pdp-root"></section>
+    </div>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">You May Also Love</p>
+            <h2 class="section-title">More from XYZ Studio</h2>
+          </div>
+          <a href="shop.html" class="link-underline">View All</a>
+        </div>
+        <div class="product-grid" id="related-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    (function () {
+      const S = window.XYZStore;
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id");
+      const product = S.getProductById(id) || S.getProducts()[0];
+      document.title = `${product.name} — XYZ Studio`;
+
+      let selectedSize = product.sizes.includes("M") ? "M" : product.sizes[0];
+      let qty = 1;
+
+      document.getElementById("pdp-breadcrumbs").innerHTML = `
+        <a href="index.html">Home</a> <span>/</span>
+        <a href="shop.html?category=${product.category}">${product.categoryLabel}</a> <span>/</span>
+        <span>${product.name}</span>
+      `;
+
+      function updateWhatsAppLink() {
+        const waBtn = document.getElementById("pdp-wa-btn");
+        if (waBtn) {
+          waBtn.href = S.buildWhatsAppUrl(S.buildProductWhatsAppMessage(product, selectedSize, qty));
+        }
+      }
+
+      document.getElementById("pdp-root").innerHTML = `
+        <div class="pdp-gallery">
+          <div class="pdp-main-img">
+            <img src="${product.image}" alt="${product.name}" />
+          </div>
+        </div>
+
+        <div class="pdp-info">
+          <p class="eyebrow">${product.categoryLabel} ${product.badge ? "• " + product.badge : ""}</p>
+          <h1 class="pdp-title">${product.name}</h1>
+
+          <div class="product-stars" style="margin-bottom:14px;">
+            <span class="stars">★★★★★</span>
+            <span>${product.rating.toFixed(1)} rating (${product.reviewCount} reviews)</span>
+          </div>
+
+          <div class="pdp-price-row">
+            <span class="pdp-price">${S.formatPrice(product.price)} USD</span>
+            ${product.compareAtPrice ? `<span class="price-compare">${S.formatPrice(product.compareAtPrice)}</span>` : ""}
+            <span class="pdp-tax-note">• Free shipping over $150</span>
+          </div>
+
+          <p class="pdp-desc">${product.description}</p>
+
+          <div class="pdp-meta-line">
+            <div><strong>Fabric:</strong> ${product.fabric}</div>
+            <div><strong>Shade:</strong> ${product.color}</div>
+            <div><strong>Fit:</strong> ${product.fit}</div>
+          </div>
+
+          <div class="size-header">
+            <label>Select Size: <span id="selected-size-label" style="color:var(--gold);">${selectedSize}</span></label>
+            <button type="button" class="size-chart-trigger" data-open-size-chart>Size Chart</button>
+          </div>
+          <div class="size-grid" id="pdp-sizes">
+            ${product.sizes
+              .map((sz) => `<button type="button" class="size-btn ${sz === selectedSize ? "active" : ""}" data-size="${sz}">${sz}</button>`)
+              .join("")}
+          </div>
+
+          <div class="pdp-actions-stack">
+            <div class="qty-add-row">
+              <div class="qty-stepper">
+                <button type="button" id="pdp-qty-dec" aria-label="Decrease quantity">−</button>
+                <input type="text" id="pdp-qty-val" value="1" readonly aria-label="Quantity" />
+                <button type="button" id="pdp-qty-inc" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" class="btn btn-primary" id="pdp-add-btn">Add to Bag</button>
+            </div>
+
+            <a id="pdp-wa-btn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-block">
+              Order Now on WhatsApp
+            </a>
+            <a href="${product.etsyUrl}" target="_blank" rel="noopener" class="btn btn-etsy btn-block">
+              Buy on Our Etsy Shop
+            </a>
+          </div>
+
+          <div class="pdp-dual-note">
+            <strong>How payments work:</strong> Order via WhatsApp for a PayPal/Card link (international) or UPI/COD (India), or checkout immediately through Etsy with full buyer protection.
+          </div>
+
+          <div class="pdp-accordions">
+            <div class="faq-item open">
+              <button type="button" class="faq-q"><span>Product Highlights &amp; Care</span><span class="faq-icon">+</span></button>
+              <div class="faq-a" style="max-height:300px;">
+                <div class="faq-a-inner">
+                  <ul class="pdp-details-list">
+                    ${product.details.map((d) => `<li>${d}</li>`).join("")}
+                    <li><strong>Care:</strong> ${product.care}</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-q"><span>Worldwide Shipping &amp; Delivery</span><span class="faq-icon">+</span></button>
+              <div class="faq-a">
+                <div class="faq-a-inner">Dispatches within 2 business days from Jaipur, India. Express worldwide shipping takes 4–7 business days ($12 flat rate, or FREE on orders over $150). Indian orders arrive in 2–5 business days.</div>
+              </div>
+            </div>
+            <div class="faq-item">
+              <button type="button" class="faq-q"><span>Size Exchanges &amp; Custom Tailoring</span><span class="faq-icon">+</span></button>
+              <div class="faq-a">
+                <div class="faq-a-inner">Enjoy hassle-free size exchanges within 14 days on unworn pieces with tags intact. Need blouse stitching, fall/pico, or custom length? Simply mention it when messaging us on WhatsApp.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      updateWhatsAppLink();
+
+      document.getElementById("pdp-sizes").addEventListener("click", (e) => {
+        const btn = e.target.closest(".size-btn");
+        if (!btn) return;
+        selectedSize = btn.dataset.size;
+        document.querySelectorAll("#pdp-sizes .size-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("selected-size-label").textContent = selectedSize;
+        updateWhatsAppLink();
+      });
+
+      document.getElementById("pdp-qty-inc").addEventListener("click", () => {
+        qty += 1;
+        document.getElementById("pdp-qty-val").value = qty;
+        updateWhatsAppLink();
+      });
+      document.getElementById("pdp-qty-dec").addEventListener("click", () => {
+        if (qty > 1) {
+          qty -= 1;
+          document.getElementById("pdp-qty-val").value = qty;
+          updateWhatsAppLink();
+        }
+      });
+      document.getElementById("pdp-add-btn").addEventListener("click", () => {
+        S.addToCart(product.id, selectedSize, qty);
+        window.XYZUI.openBag();
+      });
+
+      const related = S.getProducts()
+        .filter((p) => p.id !== product.id)
+        .sort((a, b) => (a.category === product.category ? -1 : 1) - (b.category === product.category ? -1 : 1))
+        .slice(0, 4);
+      document.getElementById("related-grid").innerHTML = related.map(S.renderProductCard).join("");
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Us — XYZ Studio</title>
+  <meta name="description" content="Discover the story behind XYZ Studio — timeless Indian ethnic wear curated for modern women worldwide." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="about">
+  <div id="announcement-slot"></div>
+  <div id="header-slot"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Home</a> <span>/</span> <span>About Us</span></div>
+        <p class="eyebrow">Our Story</p>
+        <h1 class="section-title">Royal Heritage, Cleanly Tailored.</h1>
+        <p class="section-subtitle">XYZ Studio was created to bring calm, refined, gallery-worthy Indian ethnic wear to women everywhere—without overwhelming clutter or inflated luxury markups.</p>
+      </div>
+    </section>
+
+    <section class="editorial-split">
+      <div class="editorial-split-img">
+        <img src="assets/images/about-atelier.jpg" alt="Artisan hands crafting antique gold zari silk fabric" />
+      </div>
+      <div class="editorial-split-body">
+        <p class="eyebrow">Crafted in Jaipur</p>
+        <h2 class="section-title">Every Weave Tells a Quiet Story.</h2>
+        <p>
+          Working closely with skilled weavers, embroiderers, and family ateliers in India, we curate small-batch kurtis, sarees, suits, and festive lehengas defined by natural drapes, subtle antique gold accents, and wearable elegance.
+        </p>
+        <p style="margin-top:-12px;">
+          Every piece sits thoughtfully in the <strong>$50 – $120 USD</strong> range—making heirloom-inspired fashion accessible whether you are dressing for Diwali, a wedding celebration, or an effortless afternoon gathering.
+        </p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="shop.html" class="btn btn-primary">Explore Collection</a>
+          <a href="contact.html" class="btn btn-outline">Contact Us</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Our Philosophy</p>
+            <h2 class="section-title">What Defines XYZ Studio</h2>
+          </div>
+        </div>
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <h3>Thoughtful Craftsmanship</h3>
+            <p>Breathable Chanderi silk-cotton, mulmul, organza, and soft Banarasi blends selected for both beauty and all-day comfort across climates.</p>
+          </div>
+          <div class="pillar-card">
+            <h3>Transparent Boutique Pricing</h3>
+            <p>Direct studio partnerships let us price every garment fairly in USD ($50–$120) with honest sizing guidance and zero hidden fees.</p>
+          </div>
+          <div class="pillar-card">
+            <h3>Personal Global Service</h3>
+            <p>Chat directly with our stylists on WhatsApp for sizing, custom blouse requests, and dispatch photos—or checkout smoothly on our Etsy shop.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-soft">
+      <div class="container">
+        <div class="section-head center">
+          <p class="eyebrow">Customer Voices</p>
+          <h2 class="section-title">Trusted Across Borders</h2>
+        </div>
+        <div class="reviews-grid" id="about-reviews"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    document.getElementById("about-reviews").innerHTML = window.REVIEWS.slice(3, 6)
+      .map(
+        (r) => `
+      <article class="review-card">
+        <div class="stars">★★★★★</div>
+        <p class="review-text">“${r.text}”</p>
+        <span class="review-product-tag">${r.product}</span>
+        <div class="review-author">
+          <div><strong>${r.name}</strong><span>${r.location}</span></div>
+          <span>${r.date}</span>
+        </div>
+      </article>
+    `
+      )
+      .join("");
+  </script>
+</body>
+</html>

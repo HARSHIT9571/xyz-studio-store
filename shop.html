@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Collection — XYZ Studio</title>
+  <meta name="description" content="Browse all XYZ Studio women's ethnic wear — Kurtis, Sarees, Suits & Lehengas ($50–$120 USD). Filter by category, price, and style." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="shop">
+  <div id="announcement-slot"></div>
+  <div id="header-slot"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <div class="breadcrumbs"><a href="index.html">Home</a> <span>/</span> <span id="shop-crumb">Shop All</span></div>
+        <p class="eyebrow">Curated Wardrobe • $50 – $120 USD</p>
+        <h1 class="section-title" id="shop-heading">All Ethnic Wear</h1>
+        <p class="section-subtitle" id="shop-subtitle">Refined silhouettes crafted in India and ready to ship worldwide via WhatsApp or Etsy.</p>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:24px;">
+      <div class="container">
+        <div class="shop-toolbar">
+          <div class="filter-pills" id="category-pills">
+            <button type="button" class="filter-pill active" data-cat="all">All</button>
+            <button type="button" class="filter-pill" data-cat="kurtis">Kurtis</button>
+            <button type="button" class="filter-pill" data-cat="sarees">Sarees</button>
+            <button type="button" class="filter-pill" data-cat="suits">Suits</button>
+            <button type="button" class="filter-pill" data-cat="festive">Festive Edit</button>
+            <button type="button" class="filter-pill" data-cat="wishlist">Saved ♥</button>
+          </div>
+
+          <div class="shop-controls">
+            <input type="text" id="shop-search" class="input-clean" placeholder="Search pieces or fabric..." style="min-width:190px;" />
+            <select id="shop-price" class="select-clean" aria-label="Filter by price">
+              <option value="all">All Prices ($50–$120)</option>
+              <option value="under75">Under $75</option>
+              <option value="75to105">$75 – $105</option>
+              <option value="over105">Over $105</option>
+            </select>
+            <select id="shop-sort" class="select-clean" aria-label="Sort products">
+              <option value="featured">Sort: Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="results-count" id="results-count"></p>
+        <div class="product-grid" id="shop-grid"></div>
+        <div id="shop-empty" class="empty-state" style="display:none;margin-top:20px;">
+          <h3>No matching pieces found</h3>
+          <p style="color:var(--muted);margin:0 0 20px;">Try clearing a filter or browsing our full ethnic wear collection.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="reset-filters-btn">Show All Products</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer-slot"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    (function () {
+      const S = window.XYZStore;
+      const params = new URLSearchParams(window.location.search);
+
+      let state = {
+        cat: params.get("wishlist") ? "wishlist" : params.get("category") || "all",
+        q: params.get("q") || "",
+        price: "all",
+        sort: params.get("sort") || "featured"
+      };
+
+      const labels = {
+        all: "All Ethnic Wear",
+        kurtis: "Kurtis",
+        sarees: "Sarees",
+        suits: "Suits & Sets",
+        festive: "The Royal Festive Edit",
+        wishlist: "Your Saved Wishlist"
+      };
+
+      const searchEl = document.getElementById("shop-search");
+      const priceEl = document.getElementById("shop-price");
+      const sortEl = document.getElementById("shop-sort");
+      searchEl.value = state.q;
+      sortEl.value = state.sort;
+
+      function render() {
+        document.querySelectorAll("#category-pills .filter-pill").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.cat === state.cat);
+        });
+        document.getElementById("shop-heading").textContent = labels[state.cat] || "All Ethnic Wear";
+        document.getElementById("shop-crumb").textContent = labels[state.cat] || "Shop";
+
+        let list = [...S.getProducts()];
+        if (state.cat === "wishlist") {
+          const w = S.getWishlist();
+          list = list.filter((p) => w.includes(p.id));
+        } else if (state.cat === "festive") {
+          list = list.filter((p) => p.badge === "Festive Edit" || p.badge === "Royal Pick" || p.id === "saree-01" || p.id === "saree-04");
+        } else if (state.cat !== "all") {
+          list = list.filter((p) => p.category === state.cat);
+        }
+
+        if (state.q.trim()) {
+          const term = state.q.trim().toLowerCase();
+          list = list.filter(
+            (p) =>
+              p.name.toLowerCase().includes(term) ||
+              p.fabric.toLowerCase().includes(term) ||
+              p.color.toLowerCase().includes(term) ||
+              p.categoryLabel.toLowerCase().includes(term) ||
+              p.shortDesc.toLowerCase().includes(term)
+          );
+        }
+
+        if (state.price === "under75") list = list.filter((p) => p.price < 75);
+        if (state.price === "75to105") list = list.filter((p) => p.price >= 75 && p.price <= 105);
+        if (state.price === "over105") list = list.filter((p) => p.price > 105);
+
+        if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+        if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
+        if (state.sort === "rating") list.sort((a, b) => b.rating - a.rating || b.reviewCount - a.reviewCount);
+
+        document.getElementById("results-count").textContent =
+          `Showing ${list.length} ${list.length === 1 ? "piece" : "pieces"}${state.q ? ` for “${state.q}”` : ""}`;
+
+        const grid = document.getElementById("shop-grid");
+        const empty = document.getElementById("shop-empty");
+        if (list.length === 0) {
+          grid.innerHTML = "";
+          empty.style.display = "block";
+        } else {
+          empty.style.display = "none";
+          grid.innerHTML = list.map(S.renderProductCard).join("");
+        }
+      }
+
+      document.getElementById("category-pills").addEventListener("click", (e) => {
+        const pill = e.target.closest(".filter-pill");
+        if (!pill) return;
+        state.cat = pill.dataset.cat;
+        render();
+      });
+      searchEl.addEventListener("input", () => {
+        state.q = searchEl.value;
+        render();
+      });
+      priceEl.addEventListener("change", () => {
+        state.price = priceEl.value;
+        render();
+      });
+      sortEl.addEventListener("change", () => {
+        state.sort = sortEl.value;
+        render();
+      });
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        state = { cat: "all", q: "", price: "all", sort: "featured" };
+        searchEl.value = "";
+        priceEl.value = "all";
+        sortEl.value = "featured";
+        render();
+      });
+      window.addEventListener("xyz:wishlist-updated", () => {
+        if (state.cat === "wishlist") render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
